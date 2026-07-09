@@ -1,0 +1,5 @@
+# Extra dependency for the Shorts Finder tool (clip_tool/).
+# The rest of the dependencies come from the main lighthouse package
+# (install with `pip install -e .` from the repo root), plus torch
+# (see clip_tool/README.md) and a system-wide ffmpeg.
+yt-dlp>=2024.1.0

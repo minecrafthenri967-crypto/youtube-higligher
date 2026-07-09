@@ -12,6 +12,10 @@ tests/test_videos/video_duration_*
 tests/test_audios/audio_duration_*
 tests/weights/*.ckpt
 
+# clip_tool (Shorts Finder) — downloaded weights and generated output
+clip_tool/weights/
+clip_tool_out/
+
 # Mac
 .DS_Store
 
