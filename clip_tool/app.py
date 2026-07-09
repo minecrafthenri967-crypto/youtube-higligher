@@ -215,6 +215,7 @@ if __name__ == "__main__":
     launch_kwargs = dict(
         server_name=os.environ.get("CLIP_TOOL_HOST", "127.0.0.1"),
         server_port=int(os.environ.get("CLIP_TOOL_PORT", "7860")),
+        share=os.environ.get("CLIP_TOOL_SHARE", "0") == "1",
     )
     # Gradio 6 moved `theme` to launch(); older versions accept it on Blocks.
     try:
