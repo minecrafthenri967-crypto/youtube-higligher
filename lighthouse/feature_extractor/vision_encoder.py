@@ -3,12 +3,15 @@ import torch
 from lighthouse.feature_extractor.base_encoder import BaseEncoder
 from lighthouse.feature_extractor.vision_encoders.resnet152 import ResNet152
 from lighthouse.feature_extractor.vision_encoders.clip_v import CLIPVision
-from lighthouse.feature_extractor.vision_encoders.slowfast import SlowFast
 
 from lighthouse.frame_loaders.clip_loader import CLIPLoader
-from lighthouse.frame_loaders.slowfast_loader import SlowFastLoader
 
 from typing import Optional, Tuple, List, Dict, Any
+
+# SlowFast (and its SlowFastLoader) pull in fvcore/iopath, which are only
+# needed for the clip_slowfast* features. They are imported lazily below so
+# that feature_name='clip' works without those (optional) dependencies
+# installed.
 
 """
 Copyright $today.year LY Corporation
@@ -49,6 +52,11 @@ class VisionEncoder(BaseEncoder):
         self._visual_encoders = self._select_visual_encoders()
 
     def _select_frame_loader(self) -> List[Any]:
+        if self._feature_name in ('clip_slowfast', 'clip_slowfast_pann'):
+            from lighthouse.frame_loaders.slowfast_loader import SlowFastLoader
+        else:
+            SlowFastLoader = None
+
         frame_loaders: Dict[str, List[Any]] = {
             'resnet_glove' : [CLIPLoader],
             'clip': [CLIPLoader],
@@ -63,11 +71,16 @@ class VisionEncoder(BaseEncoder):
             'clip_slowfast_pann': [self._framerate, self.SLOWFAST_FRAMERATE],
         }
 
-        loader_instances = [loader(self._clip_len, framerate, self._size, self._device) 
+        loader_instances = [loader(self._clip_len, framerate, self._size, self._device)
                             for loader, framerate in zip(frame_loaders[self._feature_name], framerate_dict[self._feature_name])]
         return loader_instances
-    
+
     def _select_visual_encoders(self) -> List[Any]:
+        if self._feature_name in ('clip_slowfast', 'clip_slowfast_pann'):
+            from lighthouse.feature_extractor.vision_encoders.slowfast import SlowFast
+        else:
+            SlowFast = None
+
         visual_encoder_dict: Dict[str, List[Any]] = {
             'resnet_glove': [ResNet152],
             'clip': [CLIPVision],
