@@ -21,7 +21,34 @@ du eine **eigene Suchanfrage** (auf Englisch) angeben.
 - **Cliplänge flexibel** einstellbar (Standard 15–60 s)
 - **Web-UI** (Gradio, deutsch) und **CLI**
 
-## Installation
+## Hugging Face Space (empfohlen — kein lokales Setup nötig)
+
+Am einfachsten läuft das Tool dauerhaft über eine kostenlose **Hugging Face
+Space**: einmalig einrichten, danach nur noch die feste Web-Adresse im
+Browser öffnen — kein Terminal, kein Colab, keine Python-Installation.
+
+Einmalige Einrichtung:
+
+1. Kostenloses Konto auf [huggingface.co](https://huggingface.co/join) anlegen.
+2. Neue Space erstellen: **New Space** → SDK **Gradio** wählen, Namen vergeben
+   (z. B. `shorts-finder`), Sichtbarkeit **Public**. Leer lassen, keine Dateien
+   hochladen — die kommen automatisch.
+3. Access-Token mit **Write**-Rechten erzeugen:
+   [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) →
+   **New token** → Type **Write**.
+4. Im GitHub-Repo unter **Settings → Secrets and variables → Actions**:
+   - **New repository secret**: Name `HF_TOKEN`, Wert = der Token aus Schritt 3
+   - **New repository variable**: Name `HF_SPACE_ID`, Wert = `<dein-hf-username>/shorts-finder`
+5. Unter dem Tab **Actions** im GitHub-Repo den Workflow
+   **„Deploy Shorts Finder to Hugging Face Space"** einmal manuell über
+   **Run workflow** starten (oder einfach auf den Branch pushen).
+6. Nach ein paar Minuten Build-Zeit ist die App dauerhaft erreichbar unter:
+   `https://huggingface.co/spaces/<dein-hf-username>/shorts-finder`
+
+Diesen Link kannst du dir als Lesezeichen speichern — er bleibt gleich, auch
+wenn sich der Code später ändert (der Workflow deployt bei jedem Push neu).
+
+## Installation (lokal)
 
 ```bash
 # 1. ffmpeg (systemweit) – wird für Frame-Extraktion und Schnitt gebraucht

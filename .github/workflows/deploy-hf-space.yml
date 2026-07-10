@@ -1,0 +1,89 @@
+name: Deploy Shorts Finder to Hugging Face Space
+
+# Builds a self-contained Gradio Space (clip_tool + lighthouse) and pushes it
+# to a Hugging Face Space, giving a permanent public URL that doesn't require
+# any local install, terminal, or Colab session.
+#
+# One-time setup required (see clip_tool/README.md "Hugging Face Space"):
+#   1. Create a Space at huggingface.co (SDK: Gradio)
+#   2. Create an HF access token with write access
+#   3. In this repo: Settings > Secrets and variables > Actions
+#        - New repository secret:  HF_TOKEN     = <the token>
+#        - New repository variable: HF_SPACE_ID = <username>/<space-name>
+
+on:
+  push:
+    branches: [claude/youtube-tiktok-clip-tool-a0f50b]
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble Space files
+        run: |
+          set -e
+          mkdir -p /tmp/space
+          cp -r clip_tool /tmp/space/
+          cp -r lighthouse /tmp/space/
+          cp setup.py /tmp/space/
+
+          cat > /tmp/space/app.py <<'EOF'
+          from clip_tool.app import build_demo
+
+          demo = build_demo()
+          demo.launch()
+          EOF
+
+          cat > /tmp/space/requirements.txt <<'EOF'
+          torch==2.1.0
+          torchvision==0.16.0
+          torchaudio==2.1.0
+          -e .
+          -r clip_tool/requirements.txt
+          EOF
+
+          cat > /tmp/space/packages.txt <<'EOF'
+          ffmpeg
+          EOF
+
+          cat > /tmp/space/README.md <<'EOF'
+          ---
+          title: Shorts Finder
+          emoji: 🎬
+          colorFrom: blue
+          colorTo: pink
+          sdk: gradio
+          app_file: app.py
+          pinned: false
+          ---
+
+          # Shorts Finder
+
+          Finds the best moments in a YouTube video or uploaded clip for
+          TikTok Shorts / Instagram Reels, built on top of
+          [Lighthouse](https://github.com/line/lighthouse).
+          EOF
+
+      - name: Push to Hugging Face Space
+        if: ${{ vars.HF_SPACE_ID != '' }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
+        run: |
+          set -e
+          cd /tmp/space
+          git init -q
+          git config user.email "actions@github.com"
+          git config user.name "GitHub Actions"
+          git add -A
+          git commit -q -m "Deploy Shorts Finder from GitHub Actions"
+          git push --force "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE_ID}" HEAD:main
+
+      - name: Skip (not configured yet)
+        if: ${{ vars.HF_SPACE_ID == '' }}
+        run: |
+          echo "HF_SPACE_ID repository variable is not set yet - skipping deploy."
+          echo "See clip_tool/README.md for the one-time setup steps."
